@@ -23,6 +23,7 @@ export const handler = async (event) => {
 };
 
 function renderFormResults(html, queryParams) {
+  // No query params → clear placeholder
   if (!queryParams || Object.keys(queryParams).length === 0) {
     return html.replace('{formResults}', '');
   }
@@ -44,6 +45,7 @@ function renderFormResults(html, queryParams) {
   return html.replace('{formResults}', resultHtml);
 }
 
+// XSS-safe HTML escaping
 function escapeHtml(value = '') {
   return value
     .replace(/&/g, '&amp;')
