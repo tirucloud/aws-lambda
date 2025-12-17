@@ -1,54 +1,45 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lambda Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 30px;
+    }
+    form {
+      background: #ffffff;
+      padding: 20px;
+      max-width: 400px;
+      border-radius: 8px;
+    }
+    input, button {
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px;
+    }
+    .card {
+      margin-top: 25px;
+      background: #e3f2fd;
+      padding: 15px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
 
-// Node.js 22 / Lambda: process.cwd() is the deployment root
-const htmlTemplate = readFileSync(
-  join(process.cwd(), 'index.html'),
-  'utf8'
-);
+  <h1>Simple Form</h1>
 
-export const handler = async (event) => {
-  const modifiedHTML = renderFormResults(
-    htmlTemplate,
-    event?.queryStringParameters
-  );
+  <form method="GET">
+    <input type="text" name="name" placeholder="Name" required />
+    <input type="email" name="email" placeholder="Email" required />
+    <button type="submit">Submit</button>
+  </form>
 
-  return {
-    statusCode: 200,
-    headers: {
-      'Content-Type': 'text/html; charset=utf-8',
-    },
-    body: modifiedHTML,
-  };
-};
+  <!-- Lambda injects results here -->
+  {formResults}
 
-function renderFormResults(html, queryParams) {
-  if (!queryParams || Object.keys(queryParams).length === 0) {
-    return html.replace('{formResults}', '');
-  }
-
-  const resultHtml = `
-    <div class="card">
-      <h3>Form Submission</h3>
-      <ul>
-        ${Object.entries(queryParams)
-          .map(
-            ([key, value]) =>
-              `<li><b>${escapeHtml(key)}</b>: ${escapeHtml(value)}</li>`
-          )
-          .join('')}
-      </ul>
-    </div>
-  `;
-
-  return html.replace('{formResults}', resultHtml);
-}
-
-function escapeHtml(value = '') {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
+</body>
+</html>
